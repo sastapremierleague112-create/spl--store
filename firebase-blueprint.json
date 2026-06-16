@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "SPL Gamer Profile including wallet balance, Level, XP, and status within the main SPL ecosystem",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique user SPL ID or UID" },
+        "username": { "type": "string", "description": "Display name of the user" },
+        "level": { "type": "integer", "description": "Core Gamer Level" },
+        "coinsClaimed": { "type": "integer", "description": "Amount of coins ready in wallet" },
+        "purchaseCount": { "type": "integer", "description": "Number of transactions processed" },
+        "unlockedCoupon": { "type": "string", "description": "Current coupon code unlocked" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "coinsClaimed"]
+    },
+    "Transaction": {
+      "title": "Razorpay Transaction Log",
+      "description": "Log of coins purchases and passes redemptions synchronized via the checkout counter",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Razorpay Payment ID" },
+        "username": { "type": "string" },
+        "gameId": { "type": "string" },
+        "offerTitle": { "type": "string" },
+        "coinAmount": { "type": "integer" },
+        "bonusAmount": { "type": "integer" },
+        "pricePaidInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["SUCCESS", "FAILED"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "gameId", "pricePaidInr", "status", "timestamp"]
+    },
+    "Ticket": {
+      "title": "Support Desk Ticket",
+      "description": "Incident ticket sync and live chat help logs for users",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "category": { "type": "string" },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING CLIENT", "ACTIVE INVESTIGATION", "RESOLVED", "WAITING", "CLOSED", "OPEN", "PRIORITY"] },
+        "createdOn": { "type": "string" },
+        "agentResponse": { "type": "string" },
+        "chatHistory": { "type": "array" }
+      },
+      "required": ["id", "email", "category", "title", "status", "createdOn"]
+    },
+    "Coupon": {
+      "title": "Store Coupon",
+      "description": "Promo coupon rules setup by admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "discountPercent": { "type": "number" },
+        "bonusCoins": { "type": "number" },
+        "expiryDate": { "type": "string" },
+        "usageLimit": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "enabled": { "type": "boolean" }
+      },
+      "required": ["id", "code", "discountPercent", "enabled"]
+    },
+    "Staff": {
+      "title": "Support and Operations Staff Member",
+      "description": "Database store of authorized employees, their roles, departments, statuses, and performance profiles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "12-digit terminal staff ID" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "department": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_APPROVAL", "APPROVED", "SUSPENDED"] },
+        "isOnline": { "type": "boolean" },
+        "profileCompleted": { "type": "boolean" },
+        "phone": { "type": "string" },
+        "profilePhoto": { "type": "string" },
+        "departmentDetails": { "type": "string" },
+        "lastActive": { "type": "string" },
+        "statsHandled": { "type": "integer" },
+        "averageResponseTime": { "type": "number" }
+      },
+      "required": ["id", "name", "email", "department", "role", "status"]
+    },
+    "ChatSession": {
+      "title": "Live Support Real-Time Chat Session",
+      "description": "State and message ledger of user live interaction with Agent, containing waiting queue support",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Gamer ID or Session unique key" },
+        "username": { "type": "string" },
+        "status": { "type": "string", "enum": ["QUEUED", "CHAT_WITH_AI", "CHAT_WITH_AGENT", "RESOLVED"] },
+        "agentId": { "type": "string" },
+        "agentName": { "type": "string" },
+        "messages": { "type": "array" },
+        "userTyping": { "type": "boolean" },
+        "agentTyping": { "type": "boolean" },
+        "userSeen": { "type": "boolean" },
+        "agentSeen": { "type": "boolean" },
+        "unreadCountForUser": { "type": "integer" },
+        "unreadCountForAgent": { "type": "integer" },
+        "startedAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "status", "startedAt", "updatedAt"]
+    },
+    "StaffActivityLog": {
+      "title": "Staff Operations and Decision Audit Log",
+      "description": "Permanent trace records of admin activities and department isolations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "staffId": { "type": "string" },
+        "staffName": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "staffId", "staffName", "action", "details"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Real-time user wallets and metadata sync"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Verified credit transactions"
+    },
+    "/tickets/{ticketId}": {
+      "schema": "Ticket",
+      "description": "Support tickets and user assistance feeds"
+    },
+    "/coupons/{couponId}": {
+      "schema": "Coupon",
+      "description": "Admin generated checkout discount tokens"
+    },
+    "/staff/{staffId}": {
+      "schema": "Staff",
+      "description": "Approved and operational support staff members"
+    },
+    "/chat_sessions/{sessionId}": {
+      "schema": "ChatSession",
+      "description": "Live agent queue and instant messaging logs"
+    },
+    "/staff_activity_logs/{logId}": {
+      "schema": "StaffActivityLog",
+      "description": "Auditable actions tracked within compliance frameworks"
+    }
+  }
+}

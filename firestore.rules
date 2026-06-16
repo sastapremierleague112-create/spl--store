@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global safety catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    function isBackendSystem() {
+      return request.auth != null && 
+             request.auth.token.email == 'system-backend@sastapremierleague.com';
+    }
+
+    // User Profile Rules: Allow reading profiles to stream coin sync.
+    // Core balance writes or credential registration MUST only be initiated by the secure backend handler.
+    match /users/{userId} {
+      allow get, list: if true; 
+      allow create, update: if isBackendSystem() && isValidId(userId);
+    }
+
+    // Payment Submissions Rules: Allow secure backend to process and log submissions
+    match /payment_submissions/{submissionId} {
+      allow get, list, create, update: if isBackendSystem() && isValidId(submissionId);
+    }
+
+    // Razorpay Transaction Logs Rules: Can only be logged on successful backend payment validation
+    match /transactions/{transactionId} {
+      allow get, list: if true;
+      allow create: if isBackendSystem() && isValidId(transactionId);
+      allow update: if false; // Transactions are immutable once created
+    }
+
+    // Support Help Tickets Rules
+    match /tickets/{ticketId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(ticketId);
+    }
+
+    // Checking & Managing Promo Coupons
+    match /coupons/{couponId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(couponId);
+    }
+
+    // Support Staff Accounts Rules
+    match /staff/{staffId} {
+      allow read: if true; // Public can see active/online status of agents
+      allow create, update, delete: if isValidId(staffId);
+    }
+
+    // Live Voice/Text Chat Sessions & Waiting Queue Rules
+    match /chat_sessions/{sessionId} {
+      allow read, write: if isValidId(sessionId);
+    }
+
+    // Staff Compliance and Admin Activity Audit Logs Rules
+    match /staff_activity_logs/{logId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(logId);
+    }
+
+    // General collections
+    match /storePackages/{packageId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /offers/{offerId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
